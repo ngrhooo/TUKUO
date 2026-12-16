@@ -41,6 +41,10 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
     <button class="cart-trigger" id="cart-toggle" type="button" aria-controls="cart-panel" aria-expanded="false">
       Keranjang <span class="cart-count" id="cart-count">0</span>
     </button>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka menu" aria-controls="mobile-menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
   </header>
 
   <main>
@@ -146,6 +150,33 @@ $products = db()->query("SELECT id,name,category,size,condition_label AS `condit
       <div class="subtotal-row"><span>Subtotal</span><strong id="cart-subtotal">Rp0</strong></div>
       <button class="button button-dark checkout-button" id="checkout-button" type="button">Lanjutkan <span aria-hidden="true">→</span></button>
       <p class="cart-caption">Lanjutkan untuk mengisi alamat dan memilih metode pembayaran.</p>
+    </div>
+  </aside>
+
+  <div class="menu-backdrop" id="menu-backdrop" hidden></div>
+  <aside class="mobile-menu" id="mobile-menu" aria-label="Menu navigasi" aria-hidden="true" inert>
+    <div class="mobile-menu-head">
+      <span class="mobile-menu-title">Menu</span>
+      <button class="mobile-menu-close" id="menu-close" type="button" aria-label="Tutup menu">×</button>
+    </div>
+    <nav class="mobile-menu-nav" aria-label="Navigasi mobile">
+      <a href="#home">Beranda</a>
+      <a href="#koleksi">Koleksi</a>
+      <a href="#about-dialog" data-dialog-open="about-dialog">Tentang</a>
+      <a href="#testimoni-dialog" data-dialog-open="testimoni-dialog">Testimoni</a>
+      <?php if (is_admin()): ?><a href="admin.php">Admin</a><?php endif; ?>
+    </nav>
+    <div class="mobile-menu-account">
+      <?php if ($isLoggedIn): ?>
+        <p class="welcome-user">Hai, <?= e($userName) ?></p>
+        <form action="logout.php" method="post" class="logout-form">
+          <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_token"] ?? "") ?>">
+          <button class="account-link" type="submit">Keluar</button>
+        </form>
+      <?php else: ?>
+        <a class="account-link" href="login.php">Masuk</a>
+        <a class="account-link account-link-primary" href="register.php">Daftar</a>
+      <?php endif; ?>
     </div>
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

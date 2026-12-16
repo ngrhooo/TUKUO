@@ -237,7 +237,78 @@ function renderCart() {
   `).join("");
 }
 
+// Mobile navigation drawer
+const mobileMenu = document.querySelector("#mobile-menu");
+const menuBackdrop = document.querySelector("#menu-backdrop");
+const navToggle = document.querySelector("#nav-toggle");
+const menuClose = document.querySelector("#menu-close");
+const mobileViewport = window.matchMedia("(max-width: 760px)");
+const desktopViewport = window.matchMedia("(min-width: 761px)");
+
+function setMenuOpen(isOpen) {
+  if (!mobileMenu || !navToggle) return;
+  if (isOpen && cartPanel.classList.contains("is-open")) setCartOpen(false);
+  mobileMenu.classList.toggle("is-open", isOpen);
+  mobileMenu.setAttribute("aria-hidden", String(!isOpen));
+  mobileMenu.inert = !isOpen;
+  if (menuBackdrop) menuBackdrop.hidden = !isOpen;
+  navToggle.setAttribute("aria-expanded", String(isOpen));
+  navToggle.setAttribute("aria-label", isOpen ? "Tutup menu" : "Buka menu");
+  document.body.classList.toggle("menu-open", isOpen);
+  if (isOpen) {
+    const firstLink = mobileMenu.querySelector(".mobile-menu-nav a");
+    if (firstLink) {
+      window.setTimeout(() => {
+        if (mobileMenu.classList.contains("is-open")) firstLink.focus();
+      }, 60);
+    }
+  }
+}
+
+if (navToggle) {
+  navToggle.addEventListener("click", () => setMenuOpen(!mobileMenu.classList.contains("is-open")));
+}
+if (menuClose) {
+  menuClose.addEventListener("click", () => {
+    setMenuOpen(false);
+    if (navToggle) navToggle.focus();
+  });
+}
+if (menuBackdrop) menuBackdrop.addEventListener("click", () => setMenuOpen(false));
+
+if (mobileMenu) {
+  mobileMenu.querySelectorAll("a[href^='#']").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (!link.hasAttribute("data-dialog-open")) setMenuOpen(false);
+    });
+  });
+}
+
+document.querySelectorAll("[data-dialog-open]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const dialog = document.getElementById(link.getAttribute("data-dialog-open"));
+    setMenuOpen(false);
+    if (dialog && !dialog.open) dialog.showModal();
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mobileMenu && mobileMenu.classList.contains("is-open")) {
+    setMenuOpen(false);
+    if (navToggle) navToggle.focus();
+  }
+});
+
+if (desktopViewport.addEventListener) {
+  desktopViewport.addEventListener("change", () => {
+    if (desktopViewport.matches) setMenuOpen(false);
+    syncFloatingNav();
+  });
+}
+
 function setCartOpen(isOpen) {
+  if (isOpen) setMenuOpen(false);
   cartPanel.classList.toggle("is-open", isOpen);
   cartPanel.setAttribute("aria-hidden", String(!isOpen));
   cartPanel.inert = !isOpen;
@@ -393,7 +464,8 @@ let navTicking = false;
 function syncFloatingNav() {
   if (!floatingNav) return;
   const cartOpen = cartPanel.classList.contains("is-open");
-  floatingNav.classList.toggle("is-collapsed", window.scrollY > 120 || cartOpen);
+  const shouldCollapse = !mobileViewport.matches && (window.scrollY > 120 || cartOpen);
+  floatingNav.classList.toggle("is-collapsed", shouldCollapse);
   navTicking = false;
 }
 

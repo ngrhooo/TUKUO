@@ -65,20 +65,9 @@ TUKUO! adalah website toko online sederhana untuk pakaian dan sepatu *second*. P
 
 7. Login ulang, lalu buka `admin.php`.
 
-Panduan lengkap (termasuk Google OAuth dan Midtrans) tersedia di **`PANDUAN-XAMPP.txt`**.
-
-## Hosting Gratis (InfinityFree)
-
-Project ini juga bisa di-hosting di InfinityFree. Langkah lengkapnya ada di **`PANDUAN-HOSTING-INFINITYFREE.txt`**, dengan poin penting:
-
-- Gunakan **`database-hosting.sql`** (bukan `database.sql`) saat import di phpMyAdmin InfinityFree.
-- MySQL host berisi `sqlXXX.infinityfree.com`, bukan `localhost`.
-- Upload **isi** folder project ke `htdocs`, bukan foldernya.
-- Webhook Midtrans otomatis tidak berjalan di free plan karena request masuk diblokir; gunakan tombol **Cek Status Pembayaran**.
-
 ## Catatan
 
 - Folder `migrations/` adalah arsip perubahan skema. Untuk instalasi baru, cukup import `database.sql`.
-- `config.local.php` berisi kredensial rahasia dan **tidak di-commit ke Git**. File ini disertakan hanya pada paket ZIP untuk dosen.
+- `config.local.php` berisi kredensial rahasia dan **tidak di-commit ke Git**. Salin dari `config.local.example.php` lalu isi kredensialmu sendiri.
 - Fitur *Forgot Password* tidak memakai verifikasi email/OTP karena ditujukan untuk demonstrasi lokal.
 - Untuk menguji webhook Midtrans di localhost, gunakan tunnel publik seperti ngrok atau cloudflared.
